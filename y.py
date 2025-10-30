@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FID and KID evaluation script following the PVA protocol (no argparse version).
+FID and KID evaluation script following the PVA protocol.
 
 Compares a folder of generated images against a folder of
 ground-truth (unmasked/original) images, computing FID and KID metrics
@@ -18,13 +18,14 @@ from cleanfid.features import build_feature_extractor
 # ---------------------------------------------------------------------
 # CONFIGURATION (edit these paths as needed)
 # ---------------------------------------------------------------------
-GEN_DIR  = "PVA-CelebAHQ-IDI/results_fpip_small_1.0/Inpaint_Cross_common"
+GEN_DIR  = "ControlNet_plus_plus/train/COMPARE_PVA/output_base_new_common" 
+# GEN_DIR  = "PVA-CelebAHQ-IDI/results_fpip_small_1/Inpaint_Cross_common"
 GT_DIR   = "ControlNet_plus_plus/train/COMPARE_PVA/images"
 OUT_DIR  = "EVAL/fid_kid_pva"
 
 CACHE_GT_FEATS  = "EVAL/fid_kid/gt_feats.npz"
 CACHE_GEN_FEATS = None     # e.g., "EVAL/fid_kid/controlnet_feats.npz"
-DEVICE = "cuda"            # or "cpu"
+DEVICE = "cuda"
 # ---------------------------------------------------------------------
 
 

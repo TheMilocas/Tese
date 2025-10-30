@@ -89,5 +89,10 @@ ControlNet_plus_plus/train/SAME_ID
 ControlNet_plus_plus/train/COUNDING_BOXES_MASKS
 ControlNet_plus_plus/train/UNUSED_THINGS
 ControlNet_plus_plus/train/SEED_RANDOMNESS_TEST
+ControlNet_plus_plus/train/masked_controlnet
+ControlNet_plus_plus/train/_temp_eval
 EVAL
 PVA-CelebAHQ-IDI
+TEST
+image_pairs
+image_pairs_ordered

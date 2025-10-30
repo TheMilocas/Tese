@@ -12,10 +12,10 @@ from diffusers_new.src.diffusers.models.controlnets.controlnet1 import ControlNe
 
 # ---------------- CONFIG ----------------
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-data_dir = "./SAME_ID/images" 
+data_dir = "./SAME_ID/images1" 
 mask_path = "mask.png" 
 arcface_model_path = "../../ARCFACE/models/R100_MS1MV3/backbone.pth"
-CONTROLNET_PATH = "../../identity_controlnet_face_specific"
+CONTROLNET_PATH = "../../identity_controlnet_final"
 output_dir = "./SAME_ID"
 os.makedirs(output_dir, exist_ok=True)
 # ----------------------------------------
@@ -62,7 +62,6 @@ target_image = Image.open(target_image_path).convert("RGB").resize((512, 512))
 mask = Image.open(mask_path).resize((512, 512))
 
 # -------- Pipeline setup --------
-print("Loading ControlNet Masked Embeddings")
 controlnet = ControlNetModel.from_pretrained(CONTROLNET_PATH, torch_dtype=torch.float32).to(device)
 
 print("Loading pipeline with ControlNet")
@@ -131,7 +130,7 @@ with torch.no_grad(), torch.autocast(device.type):
         image=target_image,
         mask_image=mask,
         num_inference_steps=25,
-        generator=torch.Generator(device).manual_seed(1000),
+        generator=generator,
     ).images[0]
 
 base_path = os.path.join(output_dir, "generated_base.png")
@@ -211,7 +210,7 @@ source_sims_vals = [F.cosine_similarity(emb.unsqueeze(0), target_emb.unsqueeze(0
 gen_sims_vals = [cos for _, cos in cosine_similarities]
 
 # -------- Build and save grid with baseline --------
-grid_save_path = os.path.join(output_dir, "identity_grid_with_base.png")
+grid_save_path = os.path.join(output_dir, "identity_grid_1.png")
 build_identity_grid(
     source_images, target_occluded, generated_images,
     source_sims_vals, gen_sims_vals,

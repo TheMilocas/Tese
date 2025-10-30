@@ -11,7 +11,7 @@ import os
 
 # ========== CONFIG ==========
 DATASET_NAME_MASKS = "Milocas/celebahq_masked"
-CONTROLNET_PATH = "../../identity_controlnet_face_specific"
+CONTROLNET_PATH = "../../identity_controlnet_final"
 EMB_DIR = "./COMPARE_PVA/embeddings"
 IMG_DIR = "./COMPARE_PVA/images"
 MASK_DIR = "./COMPARE_PVA/masks"

@@ -22,39 +22,11 @@ MASK_DIR = "./DATASET_EVAL/masks_table"
 NUM_SAMPLES = 10
 SAVE_DIR = "./COMPARE_IDS_CONTROLNET"
 
-MODEL_PATH = "../../ARCFACE/models/R100_MS1MV3/backbone.pth"
-
 os.makedirs(SAVE_DIR, exist_ok=True)
 grid_dir = os.path.join(SAVE_DIR, f"grid_{NUM_SAMPLES}x{NUM_SAMPLES}")
 os.makedirs(grid_dir, exist_ok=True)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-# ========== ARCFACE SETUP ==========
-class ARCFACE(torch.nn.Module):
-    def __init__(self, model_path: str):
-        super().__init__()
-        self.model = iresnet100(pretrained=False)
-        self.model.load_state_dict(torch.load(model_path, map_location=device))
-        self.model.eval().to(device)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        with torch.no_grad():
-            x = self.model(x.to(device))
-            return F.normalize(x, p=2, dim=1)
-
-transform = transforms.Compose([
-    transforms.Resize((112, 112)),
-    transforms.ToTensor(),
-    transforms.Normalize([0.5]*3, [0.5]*3)
-])
-
-def compute_embedding(img: Image.Image, model: ARCFACE):
-    img = img.resize((112, 112)).convert("RGB")
-    tensor = transform(img).unsqueeze(0).to(device)
-    return model(tensor).squeeze(0).cpu()
-
-arcface = ARCFACE(MODEL_PATH)
 
 # ========== LOAD DATASET ==========
 print("Loading dataset...")
@@ -108,16 +80,3 @@ for i in range(NUM_SAMPLES):       # occluded images (rows)
 
         gen_path = os.path.join(grid_dir, f"gen_row{i}_col{j}.png")
         gen_img.save(gen_path)
-
-        emb_gen = compute_embedding(gen_img, arcface)
-
-        sim = F.cosine_similarity(emb_gen, embeddings[j].cpu(), dim=0).item()
-        similarities[i, j] = sim
-
-# ========== SAVE COSINE SIMILARITIES ==========
-df = pd.DataFrame(
-    similarities,
-    index=[f"occ_{i}" for i in range(NUM_SAMPLES)],
-    columns=[f"id_{j}" for j in range(NUM_SAMPLES)]
-)
-df.to_csv(os.path.join(SAVE_DIR, f"sims_{NUM_SAMPLES}x{NUM_SAMPLES}.csv"))

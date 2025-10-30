@@ -2,16 +2,15 @@
 import os
 import numpy as np
 from PIL import Image
-from datasets import load_dataset
 import torch
 import torch.nn.functional as F
 from torchvision import transforms
 from backbones.iresnet import iresnet100
 
 # ========= CONFIG =========
-GEN_DIR = "./COMPARE_IDS_CONTROLNET/sims_10x10.csv"
-MODEL_PATH = "ARCFACE/models/R100_MS1MV3/backbone.pth"
-DATASET_NAME = "Milocas/celebahq_clean"
+GEN_DIR = "./COMPARE_IDS_CONTROLNET/grid_10x10"
+MODEL_PATH = "../../ARCFACE/models/R100_MS1MV3/backbone.pth"
+BASE_PATH = "../../datasets/celebahq/conditions_no_mask"
 OUTPUT_CSV = "comparison_results.csv"
 
 # ========== ARCFACE MODEL ==========
@@ -47,30 +46,29 @@ def compare_generated_images_with_refs():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     arcface = ARCFACE(MODEL_PATH, device)
 
-    # Load reference embeddings
-    print("Loading reference embeddings...")
-    dataset = load_dataset(DATASET_NAME, split="train")
-    reference_embeddings = [np.array(emb) for emb in dataset["condition"][:10]]
-
+    npy_files = sorted([f for f in os.listdir(BASE_PATH) if f.endswith(".npy")])[:10]
+    
+    reference_embeddings = [
+        np.load(os.path.join(BASE_PATH, f)).astype(np.float32) for f in npy_files
+    ]
     results = []
 
-    for col in range(10):
-        row_sims = []
-        for row in range(10):
-            filename = f"gen_row{row}_col{col}.png"
-            img_path = os.path.join(GEN_DIR, filename)
-            if not os.path.exists(img_path):
-                raise FileNotFoundError(f"Missing file: {img_path}")
-
-            img = Image.open(img_path).convert("RGB")
-            emb = get_embedding_from_image(img, arcface)
-
-            ref_emb = reference_embeddings[row]
-            sim = np.dot(emb, ref_emb) / (np.linalg.norm(emb) * np.linalg.norm(ref_emb))
-            row_sims.append(sim)
-
-        results.append(row_sims)
-        print(f"Column {col} similarities: {row_sims}")
+    for row in range(10):  # iterate over reference embeddings
+            row_sims = []
+            ref_emb = reference_embeddings[row]  # reference for this row
+            for col in range(10):  # iterate over generated images in that row
+                filename = f"gen_row{row}_col{col}.png"
+                img_path = os.path.join(GEN_DIR, filename)
+                if not os.path.exists(img_path):
+                    raise FileNotFoundError(f"Missing file: {img_path}")
+        
+                img = Image.open(img_path).convert("RGB")
+                emb = get_embedding_from_image(img, arcface)
+        
+                sim = np.dot(emb, ref_emb) / (np.linalg.norm(emb) * np.linalg.norm(ref_emb))
+                row_sims.append(sim)
+        
+            results.append(row_sims)
 
     # Save to CSV
     np.savetxt(
